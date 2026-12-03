@@ -30,4 +30,7 @@ public class Work {
     public String getTimeStamp(){
         return this.time;
     }
+    public String getDateWithoutYear(){
+        return this.time.substring(0,this.time.indexOf(","));
+    }
 }

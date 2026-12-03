@@ -18,6 +18,7 @@ import android.widget.Toast;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.vision28.adapter.RecAdapter;
+import com.example.vision28.model.GroupMonth;
 import com.example.vision28.model.Work;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -31,10 +32,10 @@ import java.util.ArrayList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/* JADX INFO: loaded from: classes7.dex */
 public class MainActivity extends Activity {
   static final String REGEX2 = "^[a-zA-Z\\s]$";
   public static ArrayList<Work> list = null;
+  public static ArrayList<GroupMonth> group = null;
   Button bt;
   Button btAdd;
   int d = 1;
@@ -47,6 +48,8 @@ public class MainActivity extends Activity {
   public String ws;
   RecyclerView rec;
   RecAdapter adp;
+  int rangeHeader = -1;
+
   static final String REGEX = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (0[1-9]|[12]\\d|3[01]),\\d{4} (0[1-9]|1[0-2]):[0-5]\\d (am|pm)";
   static final Pattern PATTERN = Pattern.compile(REGEX);
   static final String regex = "(?m)^(?![A-Z][a-z]{2}\\s+\\d{1,2},\\s*\\d{4}\\s+\\d{1,2}:\\d{2}\\s*[ap]m$).+";
@@ -64,10 +67,13 @@ public class MainActivity extends Activity {
     if (list == null) {
       list = new ArrayList<>();
     }
+    // list is readed from storage
     getAllWork();
+    // Toast.makeText(this,"list:"+list.size(),Toast.LENGTH_SHORT).show();             
+    
     adp = new RecAdapter(getBaseContext(), list);
-    rec.setAdapter(adp);
-
+    //adp.setList(group);
+    rec.setAdapter(adp);  
   }
 
   public void addWork(String wName) {
@@ -81,7 +87,8 @@ public class MainActivity extends Activity {
 
       if (list != null) {
         list.add(this.w);
-        adp.notifyItemInserted(list.size()-1);
+        // this may be updadate
+        adp.notifyItemInserted(list.size() - 1);
         saveListToStorage();
       }
     }
@@ -106,7 +113,7 @@ public class MainActivity extends Activity {
   }
 
   public void getAllWork() {
-    if(list!=null)
+    if (list != null)
       list.clear();
     String s1 = readListFromStorage();
     // String s0 = getSummery(s1);
@@ -137,10 +144,10 @@ public class MainActivity extends Activity {
     int halfHeight = metrics.heightPixels / 4;
     btnSubmit.setOnClickListener(v -> {
       String userText = etInput.getText().toString().trim();
-      if (userText != null && userText.trim().length() > 0)
-      {  Toast.makeText(getBaseContext(), userText, Toast.LENGTH_SHORT).show();
-      addWork(userText);
-      }  else
+      if (userText != null && userText.trim().length() > 0) {
+        Toast.makeText(getBaseContext(), userText, Toast.LENGTH_SHORT).show();
+        addWork(userText);
+      } else
         Toast.makeText(getBaseContext(), "Enter Work Details", Toast.LENGTH_SHORT).show();
 
       dialog.dismiss();
@@ -156,8 +163,8 @@ public class MainActivity extends Activity {
       try {
         file.createNewFile();
         BufferedWriter br = new BufferedWriter(new FileWriter(file, true));
-        br.append((CharSequence) (String.valueOf(list.get(0).getTimeStamp() + "\n"
-            + list.get(0).getName() + "\n")));
+        br.append((CharSequence) (String
+            .valueOf(list.get(0).getTimeStamp() + "\n" + list.get(0).getName() + "\n")));
         br.flush();
         br.close();
         Toast.makeText(getBaseContext(), "File Saved", 0).show();
@@ -170,6 +177,7 @@ public class MainActivity extends Activity {
     }
     try {
       if (list.size() > 0) {
+        // this may be updated
         int j = list.size() - 1;
         BufferedWriter br2 = new BufferedWriter(new FileWriter(file, true));
         br2.append((CharSequence) (String.valueOf(list.get(j).getTimeStamp()) + "\n"
@@ -198,7 +206,7 @@ public class MainActivity extends Activity {
           sb.append(String.valueOf(s) + "\n");
         } else {
           br.close();
-          Toast.makeText(getBaseContext(), sb.toString(), 0).show();
+          // Toast.makeText(getBaseContext(), sb.toString(), 0).show();
           string = sb.toString();
           return string;
         }
