@@ -28,20 +28,14 @@ import java.util.Locale;
 
 public class RecAdapter extends RecyclerView.Adapter<RecAdapter.RecViewHolder> {
   public Context c;
-  Range r;
+  int hIndex = -1;
   ArrayList<Work> list;
   ArrayList<GroupMonth> group;
 
   public RecAdapter(Context c, ArrayList<Work> list) {
     this.c = c;
     this.list = list;
-    r = new Range();
-
-    // Toast.makeText(c,"r"+r.min+"-"+r.max,Toast.LENGTH_SHORT).show();
-  }
-
-  public void setList(ArrayList<GroupMonth> group) {
-    this.group = group;
+    hIndex=getHeaderIndex();
   }
 
   public static class RecViewHolder extends RecyclerView.ViewHolder {
@@ -56,16 +50,20 @@ public class RecAdapter extends RecyclerView.Adapter<RecAdapter.RecViewHolder> {
       tx_date = v.findViewById(R.id.tx_date);
       tx_day = v.findViewById(R.id.tx_day);
       tx_month = v.findViewById(R.id.tx_month);
-      tx_ago=v.findViewById(R.id.tx_ago);
+      tx_ago = v.findViewById(R.id.tx_ago);
     }
   }
 
   @Override
   public int getItemViewType(int position) {
-    if (position == 5) {
-      return 1;
-    } else
-      return 0;
+    // make sure you sync hIndex after every delete or insert
+    if (isValidIndex(hIndex)) {
+      if (position == hIndex) {
+        return 1;
+      }
+
+    }
+    return 0;
   }
 
   @Override
@@ -82,41 +80,54 @@ public class RecAdapter extends RecyclerView.Adapter<RecAdapter.RecViewHolder> {
   @Override
   public void onBindViewHolder(RecAdapter.RecViewHolder p, int p1) {
     Work w = null;
-    if (p1 == 5) {
+    if (p1 == hIndex) {
       if (p.tx_month != null)
         p.tx_month.setText("November 2026 ↑");
     } else {
-      if (p1 > 5) {
+      if (p1 > hIndex) {
         w = list.get(p1 - 1);
       } else
-        w = list.get(p1);// 0-4
+        w = list.get(p1);// (0-hIndex-1)
 
       if (p.tx_work != null) {
         p.tx_work.setText(w.getName());
         p.tx_time.setText(w.getTime());
         p.tx_date.setText(w.getDate());
         p.tx_day.setText(getDayName(w.getDate()));
-        
+
         p.tx_ago.setText(getTimeAgo(w.getDate()));
       }
-      // Toast.makeText(c, "p1:" + p1, Toast.LENGTH_SHORT).show();
 
       p.itemView.setOnLongClickListener(new View.OnLongClickListener() {
 
         @Override
         public boolean onLongClick(View v) {
-          int pos = p.getAdapterPosition();              
-          if (pos == 6) {
-            Toast.makeText(c, "You want to delete", Toast.LENGTH_SHORT).show();
-          //  removeEntryFromFile(list.get(5));
-            // list.remove(pos);
-            // notifyItemRemoved(pos);
-          }
+          int pos = p.getAdapterPosition();
+          if(pos!=-1){
+          if (pos == hIndex) {
 
+          } else if (pos > hIndex) {
+            removeEntryFromFile(list.get(pos - 1));
+            list.remove(pos);
+            notifyItemRemoved(pos);
+            hIndex = getHeaderIndex();
+          } else {
+            removeEntryFromFile(list.get(pos));
+            list.remove(pos);
+            notifyItemRemoved(pos);
+            hIndex = getHeaderIndex();
+          }}
           return true;
         }
       });
     }
+  }
+
+  public boolean isValidIndex(int position) {
+    if (position > -1)
+      return true;
+    else
+      return false;
   }
 
   @Override
@@ -131,60 +142,42 @@ public class RecAdapter extends RecyclerView.Adapter<RecAdapter.RecViewHolder> {
     Toast.makeText(c, dn, Toast.LENGTH_SHORT).show();
     return dn;
   }
-public String getTimeAgo(String d){
-  DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM d,yyyy", Locale.ENGLISH);
+
+  public String getTimeAgo(String d) {
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM d,yyyy", Locale.ENGLISH);
     LocalDate ld = LocalDate.parse(d, formatter);
-    LocalDate today=LocalDate.now();
+    LocalDate today = LocalDate.now();
     long daysBetween = ChronoUnit.DAYS.between(ld, today);
-    if(daysBetween>=0){
-      if(daysBetween==0){
+    if (daysBetween >= 0) {
+      if (daysBetween == 0) {
         return "Today";
-      }
-      else if(daysBetween==1){
+      } else if (daysBetween == 1) {
         return "Yesterday";
       }
     }
-    return daysBetween+"D Ago";
-  }
-  public String getMonthHeader(int p) {
-    String s = null;
-    Range r;
-    r = new Range();
-    r.min = getMonthRangeMin(p);
-    r.max = getMonthRangeMax(p);
-
-    s = list.get(r.min).getDateWithoutYear() + "-" + list.get(r.max).getDateWithoutYear();
-    return s;
+    return daysBetween + "D Ago";
   }
 
-  public int getMonthRangeMin(int p) {
+  public int getHeaderIndex() {
     String s = null;
-    int j = 0;
+    int j = -1;
+    if(list.size()==0){
+      return j;
+    }
+    else if(list.size()>0){
     for (int k = 0; k < list.size(); k++) {
       s = list.get(k).getTimeStamp();
-      if (s.contains("Nov")) {
-        j = k;
-
+      
+      if(s.contains("Nov")){
+        return 0;
+      }
+      else if(s.contains("Dec")){
+        return 0;
       }
       break;
-
-    }
-    return j;
-  }
-
-  public int getMonthRangeMax(int p) {
-    String s = null;
-    int j = 0;
-    for (int k = 0; k < list.size(); k++) {
-      s = list.get(k).getTimeStamp();
-      if (s.contains("Nov")) {
-        j = k;
-        continue;
-      }
-      break;
-
-    }
-    return j;
+    }    
+  }       
+      return j;
   }
 
   public void removeEntryFromFile(Work w) {

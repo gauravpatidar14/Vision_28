@@ -27,6 +27,8 @@
         android:layout_marginLeft="8dp"
         android:layout_marginRight="8dp"
         android:gravity="start"
+        android:focusable="false"
+        android:inputType="none"
         android:layout_weight="73"
         android:capitalize="sentences"
         android:layout_marginBottom="4dp"

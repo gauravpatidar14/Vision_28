@@ -35,7 +35,7 @@ import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
   static final String REGEX2 = "^[a-zA-Z\\s]$";
-  public static ArrayList<Work> list = null;
+  public static ArrayList<Work> list = new ArrayList<>();
   public static ArrayList<GroupMonth> group = null;
   Button bt;
   Button btAdd;
@@ -50,53 +50,50 @@ public class MainActivity extends Activity {
   public String ws;
   RecyclerView rec;
   RecAdapter adp;
-  int rangeHeader = -1;
-
   static final String REGEX = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (0[1-9]|[12]\\d|3[01]),\\d{4} (0[1-9]|1[0-2]):[0-5]\\d (am|pm)";
   static final Pattern PATTERN = Pattern.compile(REGEX);
   static final String regex = "(?m)^(?![A-Z][a-z]{2}\\s+\\d{1,2},\\s*\\d{4}\\s+\\d{1,2}:\\d{2}\\s*[ap]m$).+";
   static final Pattern PATTERN2 = Pattern.compile(regex);
 
-  @Override // android.app.Activity
+  @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
     setContentView(R.layout.activity_main);
 
     rec = findViewById(R.id.rec);
     rel = findViewById(R.id.rel);
-    tx_simplify=findViewById(R.id.tx_simplify);
+    tx_simplify = findViewById(R.id.tx_simplify);
     rec.setLayoutManager(new LinearLayoutManager(this));
 
     if (list == null) {
       list = new ArrayList<>();
     }
-    // list is readed from storage
-    getAllWork();
-    // Toast.makeText(this,"list:"+list.size(),Toast.LENGTH_SHORT).show();             
+    // list is readed from storage and assign to list
+    String r = getAllWork();
+    Toast.makeText(getBaseContext(),""+r,Toast.LENGTH_SHORT).show();
     
     adp = new RecAdapter(getBaseContext(), list);
-    //adp.setList(group);
-    rec.setAdapter(adp);  
-    tx_simplify.setOnClickListener(new View.OnClickListener(){
+    rec.setAdapter(adp);
+   /* tx_simplify.setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View v) {
-          Toast.makeText(getBaseContext(),"Simply Mode",Toast.LENGTH_SHORT).show();
-          Intent i=new Intent(getBaseContext(),SecondActivity.class);
-          startActivity(i);
+        Toast.makeText(getBaseContext(), "Simply Mode", Toast.LENGTH_SHORT).show();
+        Intent i = new Intent(getBaseContext(), SecondActivity.class);
+        startActivity(i);
       }
-    });
+    });*/
   }
 
-  public void addWork(String wName) {    
+  public void addWork(String wName) {
     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd,yyyy hh:mm a");
     String formattedTimestamp = LocalDateTime.now().format(formatter);
-    this.ts = formattedTimestamp;    
+    this.ts = formattedTimestamp;
     if (wName != null && wName.trim().length() > 0) {
       this.w = new Work(wName, this.ts);
       if (list != null) {
         list.add(this.w);
-        // this may be updadate       
-        adp.notifyItemInserted(list.size() - 1);
+        // this may be updadate
+        adp.notifyItemInserted(list.size());
         saveListToStorage();
       }
     }
@@ -116,28 +113,31 @@ public class MainActivity extends Activity {
     if (item.getItemId() == R.id.action_add) {
       Toast.makeText(this, "Menu Clicked", Toast.LENGTH_SHORT).show();
       openAddWorkDialog();
-    }
-    else if(item.getItemId()==R.id.action_notification){
+    } else if (item.getItemId() == R.id.action_notification) {
       Toast.makeText(this, "Notify Clicked", Toast.LENGTH_SHORT).show();
-      Intent i=new Intent(this,SecondActivity.class);
+      Intent i = new Intent(this, SecondActivity.class);
       startActivity(i);
     }
     return true;
   }
 
-  public void getAllWork() {
+  public String getAllWork() {
     if (list != null)
       list.clear();
-    String s1 = readListFromStorage();
-    // String s0 = getSummery(s1);
-    Matcher mat = PATTERN.matcher(s1);
-    Matcher mat2 = PATTERN2.matcher(s1);
 
-    while (mat.find() && mat2.find()) {
-      String matchedText = mat.group();
-      String matchedText2 = mat2.group();
-      list.add(new Work(matchedText2, matchedText));
+    String s1 = readListFromStorage();
+    if (s1 != null && s1.trim().length() > 0) {
+      Matcher mat = PATTERN.matcher(s1);
+      Matcher mat2 = PATTERN2.matcher(s1);
+
+      while (mat.find() && mat2.find()) {
+        String matchedText = mat.group();
+        String matchedText2 = mat2.group();
+        list.add(new Work(matchedText2, matchedText));
+      }
+      return s1;
     }
+    return null;
   }
 
   public void openAddWorkDialog() {
@@ -158,7 +158,7 @@ public class MainActivity extends Activity {
     btnSubmit.setOnClickListener(v -> {
       String userText = etInput.getText().toString().trim();
       if (userText != null && userText.trim().length() > 0) {
-       // Toast.makeText(getBaseContext(), userText, Toast.LENGTH_SHORT).show();
+        // Toast.makeText(getBaseContext(), userText, Toast.LENGTH_SHORT).show();
         addWork(userText);
       } else
         Toast.makeText(getBaseContext(), "Enter Work Details", Toast.LENGTH_SHORT).show();
@@ -209,25 +209,29 @@ public class MainActivity extends Activity {
     String string = null;
     if (!file.exists()) {
       return null;
-    }
-    StringBuilder sb = new StringBuilder();
-    try {
-      BufferedReader br = new BufferedReader(new FileReader(file));
-      while (true) {
-        String s = br.readLine();
-        if (s != null) {
-          sb.append(String.valueOf(s) + "\n");
-        } else {
-          br.close();
-          // Toast.makeText(getBaseContext(), sb.toString(), 0).show();
-          string = sb.toString();
-          return string;
+    } else if (file.exists() && file.length() == 0) {
+      Toast.makeText(this, "File Is Empty", Toast.LENGTH_SHORT).show();
+      return null;
+    } else {
+      StringBuilder sb = new StringBuilder();
+      try {
+        BufferedReader br = new BufferedReader(new FileReader(file));
+        while (true) {
+          String s = br.readLine();
+          if (s != null) {
+            sb.append(String.valueOf(s) + "\n");
+          } else {
+            br.close();
+            // Toast.makeText(getBaseContext(), sb.toString(), 0).show();
+            string = sb.toString();
+            return string;
+          }
         }
+      } catch (Exception e) {
+        e.printStackTrace();
+        Toast.makeText(getBaseContext(), e.getLocalizedMessage(), 0).show();
+        return string;
       }
-    } catch (Exception e) {
-      e.printStackTrace();
-      Toast.makeText(getBaseContext(), e.getLocalizedMessage(), 0).show();
-      return string;
     }
   }
 }

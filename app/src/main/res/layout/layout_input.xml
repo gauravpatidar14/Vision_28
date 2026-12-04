@@ -36,7 +36,7 @@
         android:textColorHint="#bd9c3d"
         android:background="@android:color/transparent"
         android:hint="@string/hint"
-        android:text="@string/work"
+        android:text=""
         android:layout_centerVertical="true"
         android:layout_alignParentLeft="true"
         android:layout_toLeftOf="@id/bt_add"
