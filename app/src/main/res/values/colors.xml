@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#33bbdd</color>
-    <color name="on_primary">#FFFFFFFF</color>
+    <color name="primary">#f26444</color>
+    <color name="on_primary">#FFF8F6</color>
     <color name="ic_launcher_background">#3DDC84</color>
-    <color name="add_task_bg">#eDac9d</color>
+    <color name="add_task_bg">#fd5e53</color>
     <color name="add_task_bt">#aadd00</color>
     <color name="color1">#33bbdd</color>
-    <color name="color2">#33bcad</color>
+    <color name="color2">#fd5e53</color>
     
 </resources>

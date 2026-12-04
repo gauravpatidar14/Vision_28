@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Locale;
 
@@ -46,6 +47,7 @@ public class RecAdapter extends RecyclerView.Adapter<RecAdapter.RecViewHolder> {
   public static class RecViewHolder extends RecyclerView.ViewHolder {
     public TextView tx_work, tx_time, tx_date, tx_day;
     public TextView tx_month;
+    public TextView tx_ago;
 
     public RecViewHolder(View v) {
       super(v);
@@ -54,6 +56,7 @@ public class RecAdapter extends RecyclerView.Adapter<RecAdapter.RecViewHolder> {
       tx_date = v.findViewById(R.id.tx_date);
       tx_day = v.findViewById(R.id.tx_day);
       tx_month = v.findViewById(R.id.tx_month);
+      tx_ago=v.findViewById(R.id.tx_ago);
     }
   }
 
@@ -81,7 +84,7 @@ public class RecAdapter extends RecyclerView.Adapter<RecAdapter.RecViewHolder> {
     Work w = null;
     if (p1 == 5) {
       if (p.tx_month != null)
-        p.tx_month.setText("November 2026");
+        p.tx_month.setText("November 2026 ↑");
     } else {
       if (p1 > 5) {
         w = list.get(p1 - 1);
@@ -93,13 +96,26 @@ public class RecAdapter extends RecyclerView.Adapter<RecAdapter.RecViewHolder> {
         p.tx_time.setText(w.getTime());
         p.tx_date.setText(w.getDate());
         p.tx_day.setText(getDayName(w.getDate()));
+        
+        p.tx_ago.setText(getTimeAgo(w.getDate()));
       }
       // Toast.makeText(c, "p1:" + p1, Toast.LENGTH_SHORT).show();
-      /*
-       * p.itemView.setOnLongClickListener(new View.OnLongClickListener() {
-       * 
-       * @Override public boolean onLongClick(View v) { int pos = p.getAdapterPosition(); // Toast.makeText(c, "long click()" + pos, Toast.LENGTH_SHORT).show(); removeEntryFromFile(list.get(pos)); list.remove(pos); notifyItemRemoved(pos); return true; } });
-       */
+
+      p.itemView.setOnLongClickListener(new View.OnLongClickListener() {
+
+        @Override
+        public boolean onLongClick(View v) {
+          int pos = p.getAdapterPosition();              
+          if (pos == 6) {
+            Toast.makeText(c, "You want to delete", Toast.LENGTH_SHORT).show();
+          //  removeEntryFromFile(list.get(5));
+            // list.remove(pos);
+            // notifyItemRemoved(pos);
+          }
+
+          return true;
+        }
+      });
     }
   }
 
@@ -115,7 +131,21 @@ public class RecAdapter extends RecyclerView.Adapter<RecAdapter.RecViewHolder> {
     Toast.makeText(c, dn, Toast.LENGTH_SHORT).show();
     return dn;
   }
-
+public String getTimeAgo(String d){
+  DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM d,yyyy", Locale.ENGLISH);
+    LocalDate ld = LocalDate.parse(d, formatter);
+    LocalDate today=LocalDate.now();
+    long daysBetween = ChronoUnit.DAYS.between(ld, today);
+    if(daysBetween>=0){
+      if(daysBetween==0){
+        return "Today";
+      }
+      else if(daysBetween==1){
+        return "Yesterday";
+      }
+    }
+    return daysBetween+"D Ago";
+  }
   public String getMonthHeader(int p) {
     String s = null;
     Range r;

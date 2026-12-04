@@ -2,6 +2,7 @@ package com.example.vision28;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Environment;
 import android.util.DisplayMetrics;
@@ -44,6 +45,7 @@ public class MainActivity extends Activity {
   public String ts;
   TextView tx;
   TextView tx_d;
+  TextView tx_simplify;
   Work w;
   public String ws;
   RecyclerView rec;
@@ -62,6 +64,7 @@ public class MainActivity extends Activity {
 
     rec = findViewById(R.id.rec);
     rel = findViewById(R.id.rel);
+    tx_simplify=findViewById(R.id.tx_simplify);
     rec.setLayoutManager(new LinearLayoutManager(this));
 
     if (list == null) {
@@ -74,20 +77,25 @@ public class MainActivity extends Activity {
     adp = new RecAdapter(getBaseContext(), list);
     //adp.setList(group);
     rec.setAdapter(adp);  
+    tx_simplify.setOnClickListener(new View.OnClickListener(){
+      @Override
+      public void onClick(View v) {
+          Toast.makeText(getBaseContext(),"Simply Mode",Toast.LENGTH_SHORT).show();
+          Intent i=new Intent(getBaseContext(),SecondActivity.class);
+          startActivity(i);
+      }
+    });
   }
 
-  public void addWork(String wName) {
-    System.currentTimeMillis();
+  public void addWork(String wName) {    
     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd,yyyy hh:mm a");
     String formattedTimestamp = LocalDateTime.now().format(formatter);
-    this.ts = formattedTimestamp;
-    this.ws = "No Work Yet";
+    this.ts = formattedTimestamp;    
     if (wName != null && wName.trim().length() > 0) {
       this.w = new Work(wName, this.ts);
-
       if (list != null) {
         list.add(this.w);
-        // this may be updadate
+        // this may be updadate       
         adp.notifyItemInserted(list.size() - 1);
         saveListToStorage();
       }
@@ -108,6 +116,11 @@ public class MainActivity extends Activity {
     if (item.getItemId() == R.id.action_add) {
       Toast.makeText(this, "Menu Clicked", Toast.LENGTH_SHORT).show();
       openAddWorkDialog();
+    }
+    else if(item.getItemId()==R.id.action_notification){
+      Toast.makeText(this, "Notify Clicked", Toast.LENGTH_SHORT).show();
+      Intent i=new Intent(this,SecondActivity.class);
+      startActivity(i);
     }
     return true;
   }
@@ -145,7 +158,7 @@ public class MainActivity extends Activity {
     btnSubmit.setOnClickListener(v -> {
       String userText = etInput.getText().toString().trim();
       if (userText != null && userText.trim().length() > 0) {
-        Toast.makeText(getBaseContext(), userText, Toast.LENGTH_SHORT).show();
+       // Toast.makeText(getBaseContext(), userText, Toast.LENGTH_SHORT).show();
         addWork(userText);
       } else
         Toast.makeText(getBaseContext(), "Enter Work Details", Toast.LENGTH_SHORT).show();

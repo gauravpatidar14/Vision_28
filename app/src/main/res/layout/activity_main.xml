@@ -2,11 +2,29 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="#F7F7F8"
     android:id="@+id/rel">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="View Simplify ➡"
+        android:id="@+id/tx_simplify"
+        android:fontFamily="monospace"
+        android:gravity="end"
+        android:textSize="14sp"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:paddingBottom="4dp"
+        android:layout_margin="8dp"
+        android:layout_alignParentBottom="true"
+        android:textColor="#e24c00" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_alignParentTop="true"
+        android:layout_above="@id/tx_simplify"
         android:id="@+id/rec">
     </androidx.recyclerview.widget.RecyclerView>
 </RelativeLayout>
