@@ -10,21 +10,21 @@
         android:layout_height="wrap_content"
         android:text="View Simplify ➡"
         android:id="@+id/tx_simplify"
-        android:fontFamily="monospace"
-        android:gravity="end"
-        android:textSize="14sp"
-        android:paddingLeft="12dp"
-        android:paddingRight="12dp"
+        android:fontFamily="sans-serif"
+        android:gravity="start"
+        android:textSize="16sp"
+        android:paddingLeft="4dp"
+        android:paddingRight="4dp"
         android:paddingBottom="4dp"
-        android:layout_margin="8dp"
+        android:layout_margin="4dp"
         android:layout_alignParentBottom="true"
         android:textColor="#e24c00" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_alignParentTop="true"
-        android:layout_above="@id/tx_simplify"
+        android:layout_alignParentTop="true"     
+        android:layout_above="@id/tx_simplify" 
         android:id="@+id/rec">
     </androidx.recyclerview.widget.RecyclerView>
 </RelativeLayout>

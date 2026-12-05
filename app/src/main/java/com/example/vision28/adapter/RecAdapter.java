@@ -5,42 +5,33 @@ import android.os.Environment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.vision28.R;
-import com.example.vision28.model.GroupMonth;
-import com.example.vision28.model.Range;
+import com.example.vision28.model.Post;
 import com.example.vision28.model.Work;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 public class RecAdapter extends RecyclerView.Adapter<RecAdapter.RecViewHolder> {
   public Context c;
   int hIndex = -1;
-  ArrayList<Work> list;
-  ArrayList<GroupMonth> group;
+  ArrayList<Post> list;
 
-  public RecAdapter(Context c, ArrayList<Work> list) {
+  public RecAdapter(Context c,ArrayList<Post> list) {
     this.c = c;
     this.list = list;
-    hIndex=getHeaderIndex();
   }
 
   public static class RecViewHolder extends RecyclerView.ViewHolder {
-    public TextView tx_work, tx_time, tx_date, tx_day;
-    public TextView tx_month;
+    public TextView tx_work, tx_time, tx_date, tx_day;    
     public TextView tx_ago;
 
     public RecViewHolder(View v) {
@@ -48,98 +39,41 @@ public class RecAdapter extends RecyclerView.Adapter<RecAdapter.RecViewHolder> {
       tx_work = v.findViewById(R.id.tx);
       tx_time = v.findViewById(R.id.tx_d);
       tx_date = v.findViewById(R.id.tx_date);
-      tx_day = v.findViewById(R.id.tx_day);
-      tx_month = v.findViewById(R.id.tx_month);
+      tx_day = v.findViewById(R.id.tx_day);      
       tx_ago = v.findViewById(R.id.tx_ago);
     }
   }
 
   @Override
-  public int getItemViewType(int position) {
-    // make sure you sync hIndex after every delete or insert
-    if (isValidIndex(hIndex)) {
-      if (position == hIndex) {
-        return 1;
-      }
-
-    }
-    return 0;
-  }
-
-  @Override
   public RecAdapter.RecViewHolder onCreateViewHolder(ViewGroup p, int p1) {
-    View v = null;
-    if (p1 == 0) {
-      v = LayoutInflater.from(c).inflate(R.layout.layout_work_entry, p, false);
-    } else
-      v = LayoutInflater.from(c).inflate(R.layout.layout_month, p, false);
-
+    View v = null;   
+      v = LayoutInflater.from(c).inflate(R.layout.layout_work_entry, p, false);    
     return new RecAdapter.RecViewHolder(v);
   }
 
   @Override
   public void onBindViewHolder(RecAdapter.RecViewHolder p, int p1) {
-    Work w = null;
-    if (p1 == hIndex) {
-      if (p.tx_month != null)
-        p.tx_month.setText("November 2026 ↑");
-    } else {
-      if (p1 > hIndex) {
-        w = list.get(p1 - 1);
-      } else
-        w = list.get(p1);// (0-hIndex-1)
+    Post w = null;
+    w=list.get(p1);
 
       if (p.tx_work != null) {
-        p.tx_work.setText(w.getName());
+        p.tx_work.setText(w.getEvent());
         p.tx_time.setText(w.getTime());
         p.tx_date.setText(w.getDate());
         p.tx_day.setText(getDayName(w.getDate()));
-
         p.tx_ago.setText(getTimeAgo(w.getDate()));
-      }
-
-      p.itemView.setOnLongClickListener(new View.OnLongClickListener() {
-
-        @Override
-        public boolean onLongClick(View v) {
-          int pos = p.getAdapterPosition();
-          if(pos!=-1){
-          if (pos == hIndex) {
-
-          } else if (pos > hIndex) {
-            removeEntryFromFile(list.get(pos - 1));
-            list.remove(pos);
-            notifyItemRemoved(pos);
-            hIndex = getHeaderIndex();
-          } else {
-            removeEntryFromFile(list.get(pos));
-            list.remove(pos);
-            notifyItemRemoved(pos);
-            hIndex = getHeaderIndex();
-          }}
-          return true;
-        }
-      });
-    }
+      }      
   }
-
-  public boolean isValidIndex(int position) {
-    if (position > -1)
-      return true;
-    else
-      return false;
-  }
-
+  
   @Override
   public int getItemCount() {
-    return list.size() + 1;
+    return list.size();
   }
 
   public String getDayName(String s) {
-    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM d,yyyy", Locale.ENGLISH);
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd,yyyy", Locale.ENGLISH);
     LocalDate ld = LocalDate.parse(s, formatter);
-    String dn = ld.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
-    Toast.makeText(c, dn, Toast.LENGTH_SHORT).show();
+    String dn = ld.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.ENGLISH);    
     return dn;
   }
 
@@ -157,29 +91,7 @@ public class RecAdapter extends RecyclerView.Adapter<RecAdapter.RecViewHolder> {
     }
     return daysBetween + "D Ago";
   }
-
-  public int getHeaderIndex() {
-    String s = null;
-    int j = -1;
-    if(list.size()==0){
-      return j;
-    }
-    else if(list.size()>0){
-    for (int k = 0; k < list.size(); k++) {
-      s = list.get(k).getTimeStamp();
-      
-      if(s.contains("Nov")){
-        return 0;
-      }
-      else if(s.contains("Dec")){
-        return 0;
-      }
-      break;
-    }    
-  }       
-      return j;
-  }
-
+  
   public void removeEntryFromFile(Work w) {
     String cLine;
     String nLine;

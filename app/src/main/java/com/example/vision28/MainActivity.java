@@ -2,39 +2,35 @@ package com.example.vision28;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Environment;
 import android.util.DisplayMetrics;
-import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuItem;
-import android.view.View;
-import android.view.WindowManager;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.view.*;
+import android.widget.*;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.vision28.adapter.RecAdapter;
 import com.example.vision28.model.GroupMonth;
+import com.example.vision28.model.Post;
 import com.example.vision28.model.Work;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import java.io.*;
+import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
-  static final String REGEX2 = "^[a-zA-Z\\s]$";
   public static ArrayList<Work> list = new ArrayList<>();
   public static ArrayList<GroupMonth> group = null;
   Button bt;
@@ -50,11 +46,10 @@ public class MainActivity extends Activity {
   public String ws;
   RecyclerView rec;
   RecAdapter adp;
-  static final String REGEX = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (0[1-9]|[12]\\d|3[01]),\\d{4} (0[1-9]|1[0-2]):[0-5]\\d (am|pm)";
-  static final Pattern PATTERN = Pattern.compile(REGEX);
-  static final String regex = "(?m)^(?![A-Z][a-z]{2}\\s+\\d{1,2},\\s*\\d{4}\\s+\\d{1,2}:\\d{2}\\s*[ap]m$).+";
-  static final Pattern PATTERN2 = Pattern.compile(regex);
-
+  String updated;
+  Gson gson;
+  Type listType;
+  List<Post> user;  
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
@@ -65,23 +60,117 @@ public class MainActivity extends Activity {
     tx_simplify = findViewById(R.id.tx_simplify);
     rec.setLayoutManager(new LinearLayoutManager(this));
 
-    if (list == null) {
-      list = new ArrayList<>();
-    }
-    // list is readed from storage and assign to list
-    String r = getAllWork();
-    Toast.makeText(getBaseContext(),""+r,Toast.LENGTH_SHORT).show();
-    
-    adp = new RecAdapter(getBaseContext(), list);
+    tx_simplify.append("\n\n");
+    Gson gson = new Gson();
+    Type listType = new TypeToken<ArrayList<Post>>() {
+    }.getType();
+    // updated = gson.toJson(user);
+    String data = readListFromStorage();
+    ArrayList<Post> user = gson.fromJson(data, listType);
+   if(user!=null) 
+  {
+    adp = new RecAdapter(this, user); 
     rec.setAdapter(adp);
-   /* tx_simplify.setOnClickListener(new View.OnClickListener() {
-      @Override
-      public void onClick(View v) {
-        Toast.makeText(getBaseContext(), "Simply Mode", Toast.LENGTH_SHORT).show();
-        Intent i = new Intent(getBaseContext(), SecondActivity.class);
-        startActivity(i);
+    
+  }
+  }
+
+  public void initJsonData() {
+    Gson gson = new Gson();
+    Type listType = new TypeToken<ArrayList<Post>>() {
+    }.getType();
+
+    String r = "[ {\"date\":\"Nov 21,2026\",\"time\":\"11:33 am\",\"event\":\"Wheat Drinking Daropada Kuva\"}";
+    String r2 = ",{\"date\":\"Nov 23,2026\",\"time\":\"05:23 pm\",\"event\":\"Wheat Davai Sprinkler 7 Tanki\"}";
+    String r3 = ",{\"date\":\"Nov 24,2026\",\"time\":\"01:00 pm\",\"event\":\"Garlic Drinking Daropada Kuva\"}";
+    String r4 = ",{\"date\":\"Nov 25,2026\",\"time\":\"02:45 pm\",\"event\":\"Alsi Drinking Navakuva\"}";
+    String r5 = ",{\"date\":\"Nov 30,2026\",\"time\":\"06:36 pm\",\"event\":\"Wheat Drinking Daropada Kuva\"}";
+    String r6 = ",{\"date\":\"Dec 03,2026\",\"time\":\"05:34 pm\",\"event\":\"Garlic Drinking Daropada Kuva\"}]";
+    List<Post> user = gson.fromJson(r + r2 + r3 + r4 + r5 + r6, listType);
+    File f = new File(Environment.getExternalStorageDirectory() + "/Vision_Data/vision1.json");
+    if (!f.exists()) {
+      try {
+        f.createNewFile();
+        Toast.makeText(this, "file created in json", Toast.LENGTH_SHORT).show();
+      } catch (Exception e) {
+        e.printStackTrace();
+        Toast.makeText(this, e.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
       }
-    });*/
+    }
+
+    try {
+      BufferedWriter br = new BufferedWriter(new FileWriter(f));
+      String line;
+      br.write(updated);
+      br.flush();
+      br.close();
+      Toast.makeText(this, "WRITE SUCCESS", Toast.LENGTH_SHORT).show();
+    } catch (Exception e) {
+      e.printStackTrace();
+      Toast.makeText(this, e.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
+    }
+  }
+
+  public String getTimeAgo(String d) {
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd,yyyy", Locale.ENGLISH);
+    LocalDate ld = LocalDate.parse(d, formatter);
+    LocalDate today = LocalDate.now();
+    long daysBetween = ChronoUnit.DAYS.between(ld, today);
+    if (daysBetween >= 0) {
+      if (daysBetween == 0) {
+        return "Today";
+      } else if (daysBetween == 1) {
+        return "Yesterday";
+      }
+    }
+    return daysBetween + "D Ago";
+  }
+
+  public void readLocalStorageJsonFile() {
+    String filename = Environment.getExternalStorageDirectory() + "/Vision_Data/vision1.json";
+    try {
+      BufferedReader reader = new BufferedReader(new FileReader(filename));
+
+      StringBuilder sb = new StringBuilder();
+      String line;
+      while ((line = reader.readLine()) != null) {
+        sb.append(line);
+      }
+      reader.close();
+      String jsonString = sb.toString();
+      Toast.makeText(this, jsonString, Toast.LENGTH_SHORT).show();
+      Gson gson = new Gson();
+      Type listType = new TypeToken<ArrayList<Post>>() {
+      }.getType();
+      List<Post> user = gson.fromJson(jsonString, listType);
+      tx_simplify.append(user.get(0).getDate() + "\n");
+      tx_simplify.append(getTimeAgo(user.get(0).getDate()));
+
+    } catch (Exception e) {
+
+    }
+    // Toast.makeText(this, "" + jsonString, Toast.LENGTH_SHORT).show();
+    // Convert JSON string back into ArrayList<Post>
+
+    /*
+     * if (agoList != null) agoList.clear(); for (Post u2 : user) { String ag = getTimeAgo(u2.getDate()); agoList.add(ag); } Toast.makeText(this, "" + agoList.size(), Toast.LENGTH_SHORT).show(); int d = 0; StringBuilder sb2 = new StringBuilder(); for (Post u : user) { String tp = agoList.get(d); sb2.append(u.getEvent() + " •> " + tp + "\n"); d++; } if (sb2.toString() != null) { tx_simplify.setText(sb2.toString()); } }
+     * 
+     */
+  }
+
+  public String loadJsonFromAssets(Context context, String fileName) {
+    try {
+      InputStream is = context.getAssets().open(fileName);
+      int size = is.available();
+      byte[] buffer = new byte[size];
+      is.read(buffer);
+      is.close();
+      return new String(buffer, StandardCharsets.UTF_8);
+    } catch (IOException e) {
+      e.printStackTrace();
+      tx_simplify.setText(e.getLocalizedMessage());
+      return null;
+    }
   }
 
   public void addWork(String wName) {
@@ -124,19 +213,7 @@ public class MainActivity extends Activity {
   public String getAllWork() {
     if (list != null)
       list.clear();
-
-    String s1 = readListFromStorage();
-    if (s1 != null && s1.trim().length() > 0) {
-      Matcher mat = PATTERN.matcher(s1);
-      Matcher mat2 = PATTERN2.matcher(s1);
-
-      while (mat.find() && mat2.find()) {
-        String matchedText = mat.group();
-        String matchedText2 = mat2.group();
-        list.add(new Work(matchedText2, matchedText));
-      }
-      return s1;
-    }
+    String s1 = readListFromStorage();      
     return null;
   }
 
@@ -205,7 +282,7 @@ public class MainActivity extends Activity {
   }
 
   public String readListFromStorage() {
-    File file = new File(Environment.getExternalStorageDirectory() + "/Vision_Data/vision.txt");
+    File file = new File(Environment.getExternalStorageDirectory() + "/Vision_Data/vision1.json");
     String string = null;
     if (!file.exists()) {
       return null;
