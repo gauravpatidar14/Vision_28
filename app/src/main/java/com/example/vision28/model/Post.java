@@ -1,7 +1,9 @@
 package com.example.vision28.model;
 
 
-public class Post {
+import com.example.vision28.interfaces.ListItem;
+
+public class Post implements ListItem{
 
   private String date;
   private String time;
@@ -41,4 +43,9 @@ public class Post {
     this.time = time;
   }
 
+
+    @Override
+    public int getItemType() {
+       return TYPE_ITEM;
+    }
 }

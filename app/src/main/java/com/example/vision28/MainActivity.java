@@ -12,10 +12,14 @@ import android.widget.*;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.vision28.adapter.RecAdapter;
+import com.example.vision28.interfaces.ListItem;
 import com.example.vision28.model.GroupMonth;
+import com.example.vision28.model.HeaderModel;
 import com.example.vision28.model.Post;
 import com.example.vision28.model.Work;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.reflect.TypeToken;
 import java.io.*;
 import java.lang.reflect.Type;
@@ -42,14 +46,20 @@ public class MainActivity extends Activity {
   TextView tx;
   TextView tx_d;
   TextView tx_simplify;
-  Work w;
-  public String ws;
+  Post w;
+  public String ws, uu;
   RecyclerView rec;
   RecAdapter adp;
   String updated;
   Gson gson;
   Type listType;
-  List<Post> user;  
+  List<Post> user;
+  ArrayList<Post> user2List;
+
+  enum LoadList {
+    Type1, Type2
+  };
+
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
@@ -59,20 +69,50 @@ public class MainActivity extends Activity {
     rel = findViewById(R.id.rel);
     tx_simplify = findViewById(R.id.tx_simplify);
     rec.setLayoutManager(new LinearLayoutManager(this));
-
-    tx_simplify.append("\n\n");
     Gson gson = new Gson();
     Type listType = new TypeToken<ArrayList<Post>>() {
     }.getType();
-    // updated = gson.toJson(user);
-    String data = readListFromStorage();
-    ArrayList<Post> user = gson.fromJson(data, listType);
-   if(user!=null) 
-  {
-    adp = new RecAdapter(this, user); 
-    rec.setAdapter(adp);
-    
+    LoadList load = LoadList.Type2;
+
+    if (load == LoadList.Type1) {
+      String filename = Environment.getExternalStorageDirectory() + "/Vision_Data/vision1.json";
+      String data = readLocalStorageJsonFile(new File(filename));
+      ArrayList<Post> user = gson.fromJson(data, listType);
+
+      List<ListItem> list1 = groupItemsByMonth(user);
+Toast.makeText(this,user.size()+":"+list1.size(),Toast.LENGTH_SHORT).show();
+      if (user != null) {
+        adp = new RecAdapter(this, user,list1);
+        rec.setAdapter(adp);
+      }
+    } else if (load == LoadList.Type2) {
+      String filename2 = Environment.getExternalStorageDirectory() + "/Vision_Data/vision2.json";
+      String data2 = readLocalStorageJsonFile(new File(filename2));
+      ArrayList<Post> user2 = gson.fromJson(data2, listType);
+      List<ListItem> list2 = groupItemsByMonth(user2);
+      adp = new RecAdapter(this, user2,list2);
+      if (user2 != null) {
+        adp = new RecAdapter(this, user2,list2);
+        rec.setAdapter(adp);
+      }
+    }
   }
+
+  public List<ListItem> groupItemsByMonth(List<Post> rawList) {
+    List<ListItem> groupedList = new ArrayList<>();
+    String lastMonth = "";
+
+    for (Post item : rawList) {
+      String currentMonth = item.getDate().split(" ")[0];
+
+      if (!currentMonth.equals(lastMonth)) {
+       
+        groupedList.add(new HeaderModel(currentMonth));
+        lastMonth = currentMonth;
+      }
+      groupedList.add(item);
+    }
+    return groupedList;
   }
 
   public void initJsonData() {
@@ -126,10 +166,10 @@ public class MainActivity extends Activity {
     return daysBetween + "D Ago";
   }
 
-  public void readLocalStorageJsonFile() {
-    String filename = Environment.getExternalStorageDirectory() + "/Vision_Data/vision1.json";
+  public String readLocalStorageJsonFile(File f) {
+
     try {
-      BufferedReader reader = new BufferedReader(new FileReader(filename));
+      BufferedReader reader = new BufferedReader(new FileReader(f));
 
       StringBuilder sb = new StringBuilder();
       String line;
@@ -138,17 +178,15 @@ public class MainActivity extends Activity {
       }
       reader.close();
       String jsonString = sb.toString();
-      Toast.makeText(this, jsonString, Toast.LENGTH_SHORT).show();
       Gson gson = new Gson();
       Type listType = new TypeToken<ArrayList<Post>>() {
       }.getType();
       List<Post> user = gson.fromJson(jsonString, listType);
-      tx_simplify.append(user.get(0).getDate() + "\n");
-      tx_simplify.append(getTimeAgo(user.get(0).getDate()));
-
+      return jsonString;
     } catch (Exception e) {
 
     }
+    return null;
     // Toast.makeText(this, "" + jsonString, Toast.LENGTH_SHORT).show();
     // Convert JSON string back into ArrayList<Post>
 
@@ -174,15 +212,25 @@ public class MainActivity extends Activity {
   }
 
   public void addWork(String wName) {
-    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd,yyyy hh:mm a");
-    String formattedTimestamp = LocalDateTime.now().format(formatter);
-    this.ts = formattedTimestamp;
+    DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MMM dd,yyyy");
+    String formattedDate = LocalDateTime.now().format(dateFormatter);
+    DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("hh:mm a");
+    String formattedTime = LocalDateTime.now().format(timeFormatter);
+    String f2 = Environment.getExternalStorageDirectory() + "/Vision_Data/vision2.json";
+    String data2 = readLocalStorageJsonFile(new File(f2));
+    Gson gson = new Gson();
+    Type listType = new TypeToken<ArrayList<Post>>() {
+    }.getType();
+    user2List = gson.fromJson(data2, listType);
+    if (user2List == null)
+      user2List = new ArrayList<Post>();
     if (wName != null && wName.trim().length() > 0) {
-      this.w = new Work(wName, this.ts);
-      if (list != null) {
-        list.add(this.w);
-        // this may be updadate
-        adp.notifyItemInserted(list.size());
+      Post ppp = new Post(formattedDate, formattedTime, wName);
+      if (user2List != null) {
+        user2List.add(ppp);
+        List<ListItem> tempList=groupItemsByMonth(user2List);
+        adp.updateList(tempList);
+        adp.notifyDataSetChanged();
         saveListToStorage();
       }
     }
@@ -213,7 +261,7 @@ public class MainActivity extends Activity {
   public String getAllWork() {
     if (list != null)
       list.clear();
-    String s1 = readListFromStorage();      
+    String s1 = readListFromStorage();
     return null;
   }
 
@@ -248,37 +296,39 @@ public class MainActivity extends Activity {
   }
 
   public void saveListToStorage() {
-    File file = new File(Environment.getExternalStorageDirectory() + "/Vision_Data/vision.txt");
+    File file = new File(Environment.getExternalStorageDirectory() + "/Vision_Data/vision2.json");
     if (!file.exists()) {
       try {
         file.createNewFile();
-        BufferedWriter br = new BufferedWriter(new FileWriter(file, true));
-        br.append((CharSequence) (String
-            .valueOf(list.get(0).getTimeStamp() + "\n" + list.get(0).getName() + "\n")));
-        br.flush();
-        br.close();
-        Toast.makeText(getBaseContext(), "File Saved", 0).show();
-        return;
+        Gson gson = new Gson();
+        Type listType = new TypeToken<ArrayList<Post>>() {
+        }.getType();
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
+          gson.toJson(user2List, writer);
+          Toast.makeText(getBaseContext(), "Json2 CREATED", 0).show();
+        } catch (Exception e) {
+          e.printStackTrace();
+          Toast.makeText(getBaseContext(), e.getLocalizedMessage(), 0).show();
+          return;
+        }
       } catch (Exception e) {
-        e.printStackTrace();
         Toast.makeText(getBaseContext(), e.getLocalizedMessage(), 0).show();
-        return;
       }
-    }
-    try {
-      if (list.size() > 0) {
-        // this may be updated
-        int j = list.size() - 1;
-        BufferedWriter br2 = new BufferedWriter(new FileWriter(file, true));
-        br2.append((CharSequence) (String.valueOf(list.get(j).getTimeStamp()) + "\n"
-            + list.get(j).getName() + "\n"));
-        br2.flush();
-        br2.close();
-        Toast.makeText(getBaseContext(), "File Saved", 0).show();
+    } else
+      try {
+        if (user2List.size() > 0) {
+          Gson gson = new Gson();
+          try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
+            gson.toJson(user2List, writer);
+            Toast.makeText(getBaseContext(), "Json2 UPDATED", 0).show();
+          } catch (Exception e) {
+            e.printStackTrace();
+            Toast.makeText(getBaseContext(), e.getLocalizedMessage(), 0).show();
+            return;
+          }
+        }
+      } catch (Exception e) {
       }
-    } catch (IOException e2) {
-      Toast.makeText(getBaseContext(), "err:" + e2.getLocalizedMessage(), 0).show();
-    }
   }
 
   public String readListFromStorage() {
