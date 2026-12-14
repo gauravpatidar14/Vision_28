@@ -8,6 +8,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.recyclerview.widget.RecyclerView;
+import com.example.vision28.MainActivity;
 import com.example.vision28.R;
 import com.example.vision28.adapter.RecAdapter.MonthViewHolder;
 import com.example.vision28.adapter.RecAdapter.RecViewHolder;
@@ -19,6 +20,8 @@ import com.example.vision28.model.Work;
 import java.io.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DecimalStyle;
+import java.time.format.FormatStyle;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -37,21 +40,23 @@ public class RecAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
   }
 
   public static class RecViewHolder extends RecyclerView.ViewHolder {
-    public TextView tx_work, tx_time, tx_date, tx_day;
+    public TextView tx_work, tx_time, tx_date, tx_dayName;
     public TextView tx_ago;
 
     public RecViewHolder(View v) {
       super(v);
       tx_work = v.findViewById(R.id.tx);
-      tx_time = v.findViewById(R.id.tx_d);
+      tx_time = v.findViewById(R.id.tx_time);
       tx_date = v.findViewById(R.id.tx_date);
-      tx_day = v.findViewById(R.id.tx_day);
+      tx_dayName = v.findViewById(R.id.tx_day_name);
       tx_ago = v.findViewById(R.id.tx_ago);
     }
   }
-public void updateList(List<ListItem> updateList){
-  this.items=updateList;
-}
+
+  public void updateList(List<ListItem> updateList) {
+    this.items = updateList;
+  }
+
   public static class MonthViewHolder extends RecyclerView.ViewHolder {
     public TextView tx_month;
 
@@ -85,44 +90,47 @@ public void updateList(List<ListItem> updateList){
 
   @Override
   public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
-
-    if (holder instanceof RecViewHolder) {
-      RecViewHolder hold1 = (RecViewHolder) holder;
-      Post w = null;
-      w = (Post) items.get(position);
-      if (hold1.tx_work != null) {
-        hold1.tx_work.setText(w.getEvent());
-        hold1.tx_time.setText(w.getTime());
-        hold1.tx_date.setText(w.getDate());
-        hold1.tx_day.setText(getDayName(w.getDate()));
-        hold1.tx_ago.setText(getTimeAgo(w.getDate()));
-      }
-    } else if (holder instanceof MonthViewHolder) {
+    if (holder instanceof MonthViewHolder) {
       MonthViewHolder hold2 = (MonthViewHolder) holder;
       HeaderModel model = (HeaderModel) items.get(position);
-      if (hold2.tx_month != null){
-      String fullMonthName=  FullMonthNameConverter.getFullMonth(model.getMonthTitle());
-        hold2.tx_month.setText(fullMonthName);
+      String fullMonthName = null;
+      fullMonthName = FullMonthNameConverter.getFullMonth(model.getMonthTitle());
+      hold2.tx_month.setText(fullMonthName);
+      // Toast.makeText(c, fullMonthName, Toast.LENGTH_SHORT).show();
+    } else {
+      RecViewHolder hold3 = (RecViewHolder) holder;
+      Post pp = (Post) items.get(position);
+      hold3.tx_work.setText(pp.getEvent());
+      hold3.tx_ago.setText(getTimeAgo(pp.getDate()));
+      hold3.tx_time.setText(pp.getTime());
+      hold3.tx_date.setText(pp.getDate());
+      hold3.tx_dayName.setText(getDayName(pp.getDate()));
     }
-  }}
+  }
+  /*
+   * if (holder instanceof RecViewHolder) { RecViewHolder hold1 = (RecViewHolder) holder; Post w = null; w = (Post) items.get(position); if (hold1.tx_work != null) { hold1.tx_work.setText(w.getEvent()); hold1.tx_time.setText(w.getTime()); hold1.tx_date.setText(w.getDate()); hold1.tx_day.setText(getDayName(w.getDate(), MainActivity.isHindiUser)); hold1.tx_ago.setText(getTimeAgo(w.getDate())); } }
+   */
 
   @Override
   public int getItemCount() {
     return items.size();
   }
 
-  public String getDayName(String s) {
-    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd,yyyy", Locale.ENGLISH);
-    LocalDate ld = LocalDate.parse(s, formatter);
-    String dn = ld.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
-    return dn;
+  public String getDayName(String dateString) {
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd,yyyy");
+    LocalDate ld = LocalDate.parse(dateString, formatter);
+    String dayNameShort = ld.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
+    return dayNameShort;
+    
   }
 
-  public String getTimeAgo(String d) {
-    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM d,yyyy", Locale.ENGLISH);
-    LocalDate ld = LocalDate.parse(d, formatter);
+  public String getTimeAgo(String dateString) {
+    
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd,yyyy");
+    LocalDate ld = LocalDate.parse(dateString,formatter);
     LocalDate today = LocalDate.now();
     long daysBetween = ChronoUnit.DAYS.between(ld, today);
+    Toast.makeText(c, "" + daysBetween, Toast.LENGTH_SHORT).show();
     if (daysBetween >= 0) {
       if (daysBetween == 0) {
         return "Today";
@@ -186,4 +194,5 @@ public void updateList(List<ListItem> updateList){
       Toast.makeText(c, "Original File Del Failed", Toast.LENGTH_SHORT).show();
     }
   }
+  
 }

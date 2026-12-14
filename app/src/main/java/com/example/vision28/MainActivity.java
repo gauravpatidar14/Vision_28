@@ -1,25 +1,29 @@
 package com.example.vision28;
 
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.view.*;
 import android.widget.*;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
-import com.example.vision28.adapter.RecAdapter;
+import androidx.viewpager.widget.ViewPager;
+import com.example.vision28.adapter.MyFragmentPagerAdapter;
 import com.example.vision28.interfaces.ListItem;
 import com.example.vision28.model.GroupMonth;
 import com.example.vision28.model.HeaderModel;
 import com.example.vision28.model.Post;
 import com.example.vision28.model.Work;
+import com.google.android.material.tabs.TabLayout;
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
 import com.google.gson.reflect.TypeToken;
 import java.io.*;
 import java.lang.reflect.Type;
@@ -27,16 +31,19 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
-public class MainActivity extends Activity {
-  public static ArrayList<Work> list = new ArrayList<>();
+public class MainActivity extends AppCompatActivity {
+  public static ArrayList<Post> listOld = new ArrayList<>();
+  public static ArrayList<Post> listNew = new ArrayList<>();
+  public static List<ListItem> groupedList2, farmList;
   public static ArrayList<GroupMonth> group = null;
+  public static boolean isFirstTimeSavedSuccess = true;
+  public static boolean isFilePermits = false;
   Button bt;
   Button btAdd;
   int d = 1;
@@ -46,15 +53,19 @@ public class MainActivity extends Activity {
   TextView tx;
   TextView tx_d;
   TextView tx_simplify;
+  public static LoadList load;
+  public static boolean isHindiUser = false;
   Post w;
   public String ws, uu;
-  RecyclerView rec;
-  RecAdapter adp;
+
   String updated;
   Gson gson;
   Type listType;
   List<Post> user;
+
   ArrayList<Post> user2List;
+  ViewPager viewPager;
+  TabLayout tabLayout;
 
   enum LoadList {
     Type1, Type2
@@ -64,38 +75,69 @@ public class MainActivity extends Activity {
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
     setContentView(R.layout.activity_main);
-
-    rec = findViewById(R.id.rec);
-    rel = findViewById(R.id.rel);
-    tx_simplify = findViewById(R.id.tx_simplify);
-    rec.setLayoutManager(new LinearLayoutManager(this));
+    tabLayout = findViewById(R.id.tab_layout);
+    viewPager = findViewById(R.id.view_pager);
+    viewPager.setAdapter(new MyFragmentPagerAdapter(getSupportFragmentManager()));
+    tabLayout.setupWithViewPager(viewPager);
     Gson gson = new Gson();
     Type listType = new TypeToken<ArrayList<Post>>() {
     }.getType();
-    LoadList load = LoadList.Type2;
+    load = LoadList.Type2;
+    // checkAndRequestStoragePermission();
 
-    if (load == LoadList.Type1) {
-      String filename = Environment.getExternalStorageDirectory() + "/Vision_Data/vision1.json";
-      String data = readLocalStorageJsonFile(new File(filename));
-      ArrayList<Post> user = gson.fromJson(data, listType);
-
-      List<ListItem> list1 = groupItemsByMonth(user);
-Toast.makeText(this,user.size()+":"+list1.size(),Toast.LENGTH_SHORT).show();
-      if (user != null) {
-        adp = new RecAdapter(this, user,list1);
-        rec.setAdapter(adp);
-      }
-    } else if (load == LoadList.Type2) {
+    if (load == LoadList.Type2) {
       String filename2 = Environment.getExternalStorageDirectory() + "/Vision_Data/vision2.json";
       String data2 = readLocalStorageJsonFile(new File(filename2));
       ArrayList<Post> user2 = gson.fromJson(data2, listType);
-      List<ListItem> list2 = groupItemsByMonth(user2);
-      adp = new RecAdapter(this, user2,list2);
-      if (user2 != null) {
-        adp = new RecAdapter(this, user2,list2);
-        rec.setAdapter(adp);
-      }
+      listNew = user2;
+      List<ListItem> list2 = groupItemsByMonth(listNew);
+      groupedList2 = list2;
     }
+    /*
+     * ItemTouchHelper.SimpleCallback swipeCallback = new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.RIGHT) {
+     * 
+     * @Override public boolean onMove(@NonNull RecyclerView recyclerView,
+     * 
+     * @NonNull RecyclerView.ViewHolder viewHolder, @NonNull RecyclerView.ViewHolder target) { return false; // Drag-and-drop is disabled }
+     * 
+     * @Override public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) { int position = viewHolder.getBindingAdapterPosition();
+     * 
+     * if (position != RecyclerView.NO_POSITION) { groupedList2.remove(position); adp.notifyItemRemoved(position); } } };
+     * 
+     * new ItemTouchHelper(swipeCallback).attachToRecyclerView(rec);
+     */
+  }
+
+  public String contentInGroupedList(List<ListItem> groupItems, int position) {
+    StringBuilder sb = new StringBuilder();
+    int type = groupItems.get(position).getItemType();
+    if (type >= 0)
+      sb.append(type + "");
+    return sb.toString();
+  }
+
+  public String contentInGroupedListFull(List<ListItem> groupItems, int position) {
+    StringBuilder sb = new StringBuilder();
+    int type = groupItems.get(position).getItemType();
+    if (type == ListItem.TYPE_HEADER) {
+      HeaderModel hm = (HeaderModel) (groupItems.get(position));
+      sb.append(hm.getMonthTitle());
+    } else {
+      Post pp = (Post) (groupItems.get(position));
+      sb.append(pp.getDate());
+    }
+
+    return sb.toString();
+  }
+
+  public String getHindiLocaleDate() {
+    LocalDate today = LocalDate.now();
+    Locale hindiLocale = Locale.forLanguageTag("hi-IN");
+    DateTimeFormatter formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
+        .withLocale(hindiLocale);
+
+    String hindiDate = today.format(formatter);
+    return hindiDate;
   }
 
   public List<ListItem> groupItemsByMonth(List<Post> rawList) {
@@ -106,49 +148,12 @@ Toast.makeText(this,user.size()+":"+list1.size(),Toast.LENGTH_SHORT).show();
       String currentMonth = item.getDate().split(" ")[0];
 
       if (!currentMonth.equals(lastMonth)) {
-       
         groupedList.add(new HeaderModel(currentMonth));
         lastMonth = currentMonth;
       }
       groupedList.add(item);
     }
     return groupedList;
-  }
-
-  public void initJsonData() {
-    Gson gson = new Gson();
-    Type listType = new TypeToken<ArrayList<Post>>() {
-    }.getType();
-
-    String r = "[ {\"date\":\"Nov 21,2026\",\"time\":\"11:33 am\",\"event\":\"Wheat Drinking Daropada Kuva\"}";
-    String r2 = ",{\"date\":\"Nov 23,2026\",\"time\":\"05:23 pm\",\"event\":\"Wheat Davai Sprinkler 7 Tanki\"}";
-    String r3 = ",{\"date\":\"Nov 24,2026\",\"time\":\"01:00 pm\",\"event\":\"Garlic Drinking Daropada Kuva\"}";
-    String r4 = ",{\"date\":\"Nov 25,2026\",\"time\":\"02:45 pm\",\"event\":\"Alsi Drinking Navakuva\"}";
-    String r5 = ",{\"date\":\"Nov 30,2026\",\"time\":\"06:36 pm\",\"event\":\"Wheat Drinking Daropada Kuva\"}";
-    String r6 = ",{\"date\":\"Dec 03,2026\",\"time\":\"05:34 pm\",\"event\":\"Garlic Drinking Daropada Kuva\"}]";
-    List<Post> user = gson.fromJson(r + r2 + r3 + r4 + r5 + r6, listType);
-    File f = new File(Environment.getExternalStorageDirectory() + "/Vision_Data/vision1.json");
-    if (!f.exists()) {
-      try {
-        f.createNewFile();
-        Toast.makeText(this, "file created in json", Toast.LENGTH_SHORT).show();
-      } catch (Exception e) {
-        e.printStackTrace();
-        Toast.makeText(this, e.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
-      }
-    }
-
-    try {
-      BufferedWriter br = new BufferedWriter(new FileWriter(f));
-      String line;
-      br.write(updated);
-      br.flush();
-      br.close();
-      Toast.makeText(this, "WRITE SUCCESS", Toast.LENGTH_SHORT).show();
-    } catch (Exception e) {
-      e.printStackTrace();
-      Toast.makeText(this, e.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
-    }
   }
 
   public String getTimeAgo(String d) {
@@ -187,13 +192,6 @@ Toast.makeText(this,user.size()+":"+list1.size(),Toast.LENGTH_SHORT).show();
 
     }
     return null;
-    // Toast.makeText(this, "" + jsonString, Toast.LENGTH_SHORT).show();
-    // Convert JSON string back into ArrayList<Post>
-
-    /*
-     * if (agoList != null) agoList.clear(); for (Post u2 : user) { String ag = getTimeAgo(u2.getDate()); agoList.add(ag); } Toast.makeText(this, "" + agoList.size(), Toast.LENGTH_SHORT).show(); int d = 0; StringBuilder sb2 = new StringBuilder(); for (Post u : user) { String tp = agoList.get(d); sb2.append(u.getEvent() + " •> " + tp + "\n"); d++; } if (sb2.toString() != null) { tx_simplify.setText(sb2.toString()); } }
-     * 
-     */
   }
 
   public String loadJsonFromAssets(Context context, String fileName) {
@@ -212,6 +210,14 @@ Toast.makeText(this,user.size()+":"+list1.size(),Toast.LENGTH_SHORT).show();
   }
 
   public void addWork(String wName) {
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd, yyyy");
+    LocalDateTime dateTime = LocalDateTime.now();
+    String formattedDate = dateTime.format(formatter);
+    Toast.makeText(this, formattedDate, Toast.LENGTH_SHORT).show();
+    writeDataToFile(wName);
+  }
+
+  public void writeDataToFile(String wName) {
     DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MMM dd,yyyy");
     String formattedDate = LocalDateTime.now().format(dateFormatter);
     DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("hh:mm a");
@@ -228,13 +234,36 @@ Toast.makeText(this,user.size()+":"+list1.size(),Toast.LENGTH_SHORT).show();
       Post ppp = new Post(formattedDate, formattedTime, wName);
       if (user2List != null) {
         user2List.add(ppp);
-        List<ListItem> tempList=groupItemsByMonth(user2List);
-        adp.updateList(tempList);
-        adp.notifyDataSetChanged();
+        List<ListItem> tempList = groupItemsByMonth(user2List);        
         saveListToStorage();
       }
     }
+  }
 
+  public void firstTimeConfigFileSaveToStorage(String wName) {
+    if (isPermissionGranted()) {
+      DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MMM dd,yyyy");
+      String formattedDate = LocalDateTime.now().format(dateFormatter);
+      DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("hh:mm a");
+      String formattedTime = LocalDateTime.now().format(timeFormatter);
+      String f2 = Environment.getExternalStorageDirectory() + "/Vision_Data/vision2.json";
+      Gson gson = new Gson();
+      Type listType = new TypeToken<ArrayList<Post>>() {
+      }.getType();
+
+      if (user2List == null)
+        user2List = new ArrayList<Post>();
+      if (wName != null && wName.trim().length() > 0) {
+        Post ppp = new Post(formattedDate, formattedTime, wName);
+        if (user2List != null) {
+          user2List.add(ppp);
+          List<ListItem> tempList = groupItemsByMonth(user2List);
+          // adp.updateList(tempList);
+          // adp.notifyDataSetChanged();
+          saveListToStorage();
+        }
+      }
+    }
   }
 
   @Override
@@ -248,30 +277,20 @@ Toast.makeText(this,user.size()+":"+list1.size(),Toast.LENGTH_SHORT).show();
   public boolean onOptionsItemSelected(MenuItem item) {
     super.onOptionsItemSelected(item);
     if (item.getItemId() == R.id.action_add) {
-      Toast.makeText(this, "Menu Clicked", Toast.LENGTH_SHORT).show();
       openAddWorkDialog();
     } else if (item.getItemId() == R.id.action_notification) {
-      Toast.makeText(this, "Notify Clicked", Toast.LENGTH_SHORT).show();
-      Intent i = new Intent(this, SecondActivity.class);
-      startActivity(i);
+      Intent I = new Intent(getBaseContext(), SecondActivity.class);
+      startActivity(I);
     }
     return true;
-  }
-
-  public String getAllWork() {
-    if (list != null)
-      list.clear();
-    String s1 = readListFromStorage();
-    return null;
   }
 
   public void openAddWorkDialog() {
 
     LayoutInflater inflater = getLayoutInflater();
     View dialogView = inflater.inflate(R.layout.layout_input, null);
-
     EditText etInput = dialogView.findViewById(R.id.et);
-    Button btnSubmit = dialogView.findViewById(R.id.bt_add);
+    ImageButton btnSubmit = dialogView.findViewById(R.id.bt_add);
 
     AlertDialog.Builder builder = new AlertDialog.Builder(this);
     builder.setView(dialogView);
@@ -295,6 +314,27 @@ Toast.makeText(this,user.size()+":"+list1.size(),Toast.LENGTH_SHORT).show();
     dialog.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, halfHeight);
   }
 
+  public void checkAndRequestStoragePermission() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      if (!Environment.isExternalStorageManager()) {
+        try {
+          Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+          intent.setData(Uri.parse("package:" + getPackageName()));
+          startActivity(intent);
+        } catch (Exception e) {
+          Intent intent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
+          startActivity(intent);
+        }
+      } else {
+        isFilePermits = true;
+      }
+    }
+  }
+
+  public boolean isPermissionGranted() {
+    return isFilePermits;
+  }
+
   public void saveListToStorage() {
     File file = new File(Environment.getExternalStorageDirectory() + "/Vision_Data/vision2.json");
     if (!file.exists()) {
@@ -306,6 +346,7 @@ Toast.makeText(this,user.size()+":"+list1.size(),Toast.LENGTH_SHORT).show();
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
           gson.toJson(user2List, writer);
           Toast.makeText(getBaseContext(), "Json2 CREATED", 0).show();
+          isFirstTimeSavedSuccess = true;
         } catch (Exception e) {
           e.printStackTrace();
           Toast.makeText(getBaseContext(), e.getLocalizedMessage(), 0).show();

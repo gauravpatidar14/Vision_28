@@ -41,7 +41,7 @@
         android:background="@drawable/rounded_corner_match"
         android:layout_weight="27"
         android:textColor="#ffffff"
-        android:text="20D Ago"
+        android:text="D Ago"
         android:textSize="12sp"
         android:textStyle="bold"/>
         </LinearLayout>
@@ -56,7 +56,7 @@
             android:layout_height="wrap_content"
             android:id="@+id/tx_date"
             android:textColor="#ddfcbf"
-            android:text="@string/day"
+            android:text="Date"
             android:paddingLeft="8dp"
             android:paddingRight="8dp"
             android:layout_weight="2"
@@ -71,20 +71,20 @@
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:id="@+id/tx_day"
+            android:id="@+id/tx_day_name"
             android:layout_weight="1"
             android:textSize="14sp"
             android:textStyle="bold"
             android:textColor="#ddccff"
-            android:text="@string/day"            />
+            android:text="Day Name"            />
         <TextView
             android:layout_width="20dp"
             android:layout_height="wrap_content"
-            android:id="@+id/tx_d"
+            android:id="@+id/tx_time"
             android:textColor="#faeedb"
             android:maxWidth="50dp"
             android:layout_marginRight="20dp"
-            android:text="@string/day"
+            android:text="a|p"
             android:paddingLeft="8dp"
             android:layout_weight="1"
             android:paddingRight="8dp"

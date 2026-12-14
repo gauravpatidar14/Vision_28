@@ -9,7 +9,7 @@
         android:id="@+id/tx_month"
         android:fontFamily="monospace"
         android:textSize="14sp"
-        android:text="@string/second_activity"
+        android:text="Header Goes Here"
         android:textColor="@color/color2"
         android:layout_alignParentTop="true"
         android:gravity="center_horizontal"

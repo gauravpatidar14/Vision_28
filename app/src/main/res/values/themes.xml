@@ -1,7 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.App" parent="android:Theme.Material">
+    <style name="Theme.App" parent="Theme.MaterialComponents.DayNight">
         <item name="android:colorPrimary">@color/primary</item>
-        <item name="android:statusBarColor">#ce553a</item>
-        <item name="android:colorPrimary">#FFFFFF</item>    </style>
+        <item name="colorPrimary">@color/primary</item>        <item name="android:statusBarColor">#f26b48</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="actionBarTheme">@style/ThemeOverlay.App.ActionBar</item>
+        <item name="titleTextColor">#FFFFFF</item>
+        <item name="subtitleTextColor">#FFFFFF</item>
+        
+    </style>
+    <style name="ThemeOverlay.App.ActionBar" parent="ThemeOverlay.MaterialComponents.ActionBar">        
+        <item name="android:textColorPrimary">#FFFFFF</item>      
+        <item name="android:textColorSecondary">#FFFFFF</item>  
+        <item name="colorControlNormal">#FFFFFF</item>
+    </style>
+    
 </resources>
