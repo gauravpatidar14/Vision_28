@@ -234,7 +234,7 @@ public class MainActivity extends AppCompatActivity {
       Post ppp = new Post(formattedDate, formattedTime, wName);
       if (user2List != null) {
         user2List.add(ppp);
-        List<ListItem> tempList = groupItemsByMonth(user2List);        
+        List<ListItem> tempList = groupItemsByMonth(user2List);
         saveListToStorage();
       }
     }
@@ -280,6 +280,9 @@ public class MainActivity extends AppCompatActivity {
       openAddWorkDialog();
     } else if (item.getItemId() == R.id.action_notification) {
       Intent I = new Intent(getBaseContext(), SecondActivity.class);
+      startActivity(I);
+    } else if (item.getItemId() == R.id.action_search) {
+      Intent I = new Intent(getBaseContext(), SearchActivity.class);
       startActivity(I);
     }
     return true;

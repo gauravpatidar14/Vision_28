@@ -6,12 +6,17 @@
         android:id="@+id/action_add"
         android:icon="@drawable/ic_add"
         android:title="Add"
-        android:showAsAction="always"  
-        app:showAsAction="always"       
-        />
-<item
+        android:showAsAction="always"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/action_search"
+        android:icon="@drawable/ic_search"
+        android:title="Search"
+        android:showAsAction="always"
+        app:showAsAction="always" />
+    <item
         android:id="@+id/action_notification"
         android:icon="@drawable/ic_activity"
-        android:title="Notification"
-        android:showAsAction="always"/>
+        android:title="Simplify View"
+        android:showAsAction="always" />
 </menu>
