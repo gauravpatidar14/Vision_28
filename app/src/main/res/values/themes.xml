@@ -1,6 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+<<<<<<< HEAD
     <style name="Theme.App" parent="android:Theme.Material.Light">
         <item name="android:colorPrimary">@color/primary</item>
     </style>
+=======
+    <style name="Theme.App" parent="Theme.MaterialComponents.DayNight">
+        <item name="android:colorPrimary">@color/primary</item>
+        <item name="colorPrimary">@color/primary</item>        <item name="android:statusBarColor">#f26b48</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="actionBarTheme">@style/ThemeOverlay.App.ActionBar</item>
+        <item name="titleTextColor">#FFFFFF</item>
+        <item name="subtitleTextColor">#FFFFFF</item>
+        
+    </style>
+    <style name="ThemeOverlay.App.ActionBar" parent="ThemeOverlay.MaterialComponents.ActionBar">        
+        <item name="android:textColorPrimary">#FFFFFF</item>      
+        <item name="android:textColorSecondary">#FFFFFF</item>  
+        <item name="colorControlNormal">#FFFFFF</item>
+    </style>
+    
+>>>>>>> branch 'main' of https://github.com/gauravpatidar14/Vision_28.git
 </resources>

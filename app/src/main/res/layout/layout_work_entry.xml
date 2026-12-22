@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layout_alignParentTop="true"
+    android:padding="8dp"
+    android:layout_marginTop="3dp"
+    android:layout_marginBottom="3dp"
+    android:layout_marginLeft="10dp"
+    android:layout_marginRight="10dp"
+    android:background="@drawable/rounded_corner"
+    android:gravity="start">
+<LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:weightSum="100">    
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:id="@+id/tx"
+        android:fontFamily="sans-serif"
+        android:textColor="#FFF8F0"
+        android:text="@string/work"
+        android:textStyle="normal"
+        android:layout_marginLeft="8dp"
+        android:layout_marginRight="8dp"
+        android:gravity="start"
+        android:focusable="false"
+        android:inputType="none"
+        android:layout_weight="73"
+        android:capitalize="sentences"
+        android:layout_marginBottom="4dp"
+        android:textSize="16sp" />
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:id="@+id/tx_ago"
+        android:gravity="end"
+        android:background="@drawable/rounded_corner_match"
+        android:layout_weight="27"
+        android:textColor="#ffffff"
+        android:text="D Ago"
+        android:textSize="12sp"
+        android:textStyle="bold"/>
+        </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:weightSum="4">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:id="@+id/tx_date"
+            android:textColor="#ddfcbf"
+            android:text="Date"
+            android:paddingLeft="8dp"
+            android:paddingRight="8dp"
+            android:layout_weight="2"
+            android:paddingTop="2dp"
+            android:gravity="left"
+            android:layout_marginRight="20dp"
+            android:layout_marginLeft="20dp"
+            android:paddingBottom="2dp"
+            android:background="@drawable/rounded_corner_fill"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:id="@+id/tx_day_name"
+            android:layout_weight="1"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="#ddccff"
+            android:text="Day Name"            />
+        <TextView
+            android:layout_width="20dp"
+            android:layout_height="wrap_content"
+            android:id="@+id/tx_time"
+            android:textColor="#faeedb"
+            android:maxWidth="50dp"
+            android:layout_marginRight="20dp"
+            android:text="a|p"
+            android:paddingLeft="8dp"
+            android:layout_weight="1"
+            android:paddingRight="8dp"
+            android:gravity="right"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
+            android:textStyle="bold"
+            android:background="@drawable/rounded_corner"
+            android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>
