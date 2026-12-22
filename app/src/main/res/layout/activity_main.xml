@@ -1,16 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-<<<<<<< HEAD
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center">
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/hello_world"
-        android:textSize="24sp"/>
-=======
     android:layout_height="wrap_content"
     android:background="#F7F7F8"
     android:orientation="vertical">
@@ -23,5 +13,4 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/view_pager"/>   
->>>>>>> branch 'main' of https://github.com/gauravpatidar14/Vision_28.git
 </LinearLayout>
